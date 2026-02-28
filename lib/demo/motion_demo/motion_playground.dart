@@ -12,12 +12,21 @@ import '../../design_system/spacing/ds_spacing.dart';
 import '../../design_system/theme/ds_theme_extension.dart';
 import '../../design_system/tokens/ds_motion.dart';
 import '../../design_system/typography/ds_typography.dart';
+import 'examples/curve_explorer_example.dart';
+import 'examples/fade_slide_example.dart';
+import 'examples/micro_interaction_example.dart';
+import 'examples/page_transition_example.dart';
+import 'examples/staggered_list_example.dart';
 
 /// Interactive playground for exploring all Motion Design System demos.
 ///
 /// Provides global controls (speed, replay, token labels) and sections
 /// for page transitions, fade/slide, staggered lists, micro-interactions,
 /// duration comparison, and curve comparison.
+///
+/// Organised in two tabs:
+///   Tab 1 — "Tokens": all existing controls & comparisons.
+///   Tab 2 — "UI Examples": category cards linking to real-world demos.
 class MotionPlayground extends StatefulWidget {
   const MotionPlayground({super.key});
 
@@ -25,7 +34,8 @@ class MotionPlayground extends StatefulWidget {
   State<MotionPlayground> createState() => _MotionPlaygroundState();
 }
 
-class _MotionPlaygroundState extends State<MotionPlayground> {
+class _MotionPlaygroundState extends State<MotionPlayground>
+    with TickerProviderStateMixin {
   bool _isDark = true;
   double _speedFactor = 1;
   bool _showTokens = false;
@@ -46,6 +56,21 @@ class _MotionPlaygroundState extends State<MotionPlayground> {
 
   // Curve-comparison run key
   int _curveRunKey = 0;
+
+  // Tab controller
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   /// Scales a [Duration] by the current speed factor.
   Duration _scaled(Duration d) =>
@@ -99,72 +124,36 @@ class _MotionPlaygroundState extends State<MotionPlayground> {
                   onShowTokensChanged: (v) =>
                       setState(() => _showTokens = v),
                 ),
+                // ─── Tab bar ───
+                ColoredBox(
+                  color: ds.colors.bgPrimary,
+                  child: TabBar(
+                    controller: _tabController,
+                    labelColor: ds.colors.textPrimary,
+                    unselectedLabelColor: ds.colors.textTertiary,
+                    indicatorColor: ds.colors.bgActionPrimary,
+                    indicatorSize: TabBarIndicatorSize.label,
+                    labelStyle: DSTypography.mobile.lineSmallBold,
+                    unselectedLabelStyle:
+                        DSTypography.mobile.lineSmallRegular,
+                    tabs: const [
+                      Tab(text: 'Tokens'),
+                      Tab(text: 'UI Examples'),
+                    ],
+                  ),
+                ),
+                // ─── Tab body ───
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: DSSpacing.md,
-                      vertical: DSSpacing.sm,
-                    ),
+                  child: TabBarView(
+                    controller: _tabController,
                     children: [
-                      // 1. PAGE TRANSITIONS
-                      _SectionHeader(
-                        title: 'Page Transitions',
+                      // TAB 1 — Tokens (existing content)
+                      _buildTokensTab(ds),
+                      // TAB 2 — UI Examples
+                      _UIExamplesTab(
                         ds: ds,
+                        showTokens: _showTokens,
                       ),
-                      const SizedBox(height: DSSpacing.sm),
-                      _buildPageTransitions(ds),
-
-                      const SizedBox(height: DSSpacing.xl),
-
-                      // 2. FADE & SLIDE
-                      _SectionHeader(
-                        title: 'Fade & Slide',
-                        ds: ds,
-                      ),
-                      const SizedBox(height: DSSpacing.sm),
-                      _buildFadeSlideGrid(ds),
-
-                      const SizedBox(height: DSSpacing.xl),
-
-                      // 3. STAGGERED LIST
-                      _SectionHeader(
-                        title: 'Staggered List',
-                        ds: ds,
-                      ),
-                      const SizedBox(height: DSSpacing.sm),
-                      _buildStaggeredList(ds),
-
-                      const SizedBox(height: DSSpacing.xl),
-
-                      // 4. MICRO INTERACTIONS (PRESS)
-                      _SectionHeader(
-                        title: 'Micro Interactions (Press)',
-                        ds: ds,
-                      ),
-                      const SizedBox(height: DSSpacing.sm),
-                      _buildMicroInteractions(ds),
-
-                      const SizedBox(height: DSSpacing.xl),
-
-                      // 5. DURATION COMPARISON
-                      _SectionHeader(
-                        title: 'Duration Comparison',
-                        ds: ds,
-                      ),
-                      const SizedBox(height: DSSpacing.sm),
-                      _buildDurationComparison(ds),
-
-                      const SizedBox(height: DSSpacing.xl),
-
-                      // 6. CURVE COMPARISON
-                      _SectionHeader(
-                        title: 'Curve Comparison',
-                        ds: ds,
-                      ),
-                      const SizedBox(height: DSSpacing.sm),
-                      _buildCurveComparison(ds),
-
-                      const SizedBox(height: DSSpacing.xl4),
                     ],
                   ),
                 ),
@@ -175,6 +164,76 @@ class _MotionPlaygroundState extends State<MotionPlayground> {
       ),
     );
   }
+
+  // ─────────────────────────── TAB 1 — TOKENS ───────────────────────────
+
+  Widget _buildTokensTab(DSThemeExtension ds) => ListView(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DSSpacing.md,
+          vertical: DSSpacing.sm,
+        ),
+        children: [
+          // 1. PAGE TRANSITIONS
+          _SectionHeader(
+            title: 'Page Transitions',
+            ds: ds,
+          ),
+          const SizedBox(height: DSSpacing.sm),
+          _buildPageTransitions(ds),
+
+          const SizedBox(height: DSSpacing.xl),
+
+          // 2. FADE & SLIDE
+          _SectionHeader(
+            title: 'Fade & Slide',
+            ds: ds,
+          ),
+          const SizedBox(height: DSSpacing.sm),
+          _buildFadeSlideGrid(ds),
+
+          const SizedBox(height: DSSpacing.xl),
+
+          // 3. STAGGERED LIST
+          _SectionHeader(
+            title: 'Staggered List',
+            ds: ds,
+          ),
+          const SizedBox(height: DSSpacing.sm),
+          _buildStaggeredList(ds),
+
+          const SizedBox(height: DSSpacing.xl),
+
+          // 4. MICRO INTERACTIONS (PRESS)
+          _SectionHeader(
+            title: 'Micro Interactions (Press)',
+            ds: ds,
+          ),
+          const SizedBox(height: DSSpacing.sm),
+          _buildMicroInteractions(ds),
+
+          const SizedBox(height: DSSpacing.xl),
+
+          // 5. DURATION COMPARISON
+          _SectionHeader(
+            title: 'Duration Comparison',
+            ds: ds,
+          ),
+          const SizedBox(height: DSSpacing.sm),
+          _buildDurationComparison(ds),
+
+          const SizedBox(height: DSSpacing.xl),
+
+          // 6. CURVE COMPARISON
+          _SectionHeader(
+            title: 'Curve Comparison',
+            ds: ds,
+          ),
+          const SizedBox(height: DSSpacing.sm),
+          _buildCurveComparison(ds),
+
+          const SizedBox(height: DSSpacing.xl4),
+        ],
+      );
 
   // ─────────────────────────── APP BAR ───────────────────────────
 
@@ -734,6 +793,276 @@ class _MotionPlaygroundState extends State<MotionPlayground> {
                 ),
               ),
           ],
+        ),
+      );
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  TAB 2 — UI EXAMPLES
+// ═══════════════════════════════════════════════════════════════════
+
+class _UIExamplesTab extends StatelessWidget {
+  const _UIExamplesTab({
+    required this.ds,
+    required this.showTokens,
+  });
+
+  final DSThemeExtension ds;
+  final bool showTokens;
+
+  static const _categories = <_CategoryData>[
+    _CategoryData(
+      name: 'Page Transitions',
+      description: 'Navigate between screens',
+      icon: Icons.swap_horiz_rounded,
+      color: _CategoryColor.blue,
+    ),
+    _CategoryData(
+      name: 'Fade & Slide',
+      description: 'Elements entering and leaving',
+      icon: Icons.animation_rounded,
+      color: _CategoryColor.green,
+    ),
+    _CategoryData(
+      name: 'Staggered List',
+      description: 'Sequential entrance of items',
+      icon: Icons.view_list_rounded,
+      color: _CategoryColor.purple,
+    ),
+    _CategoryData(
+      name: 'Micro Interactions',
+      description: 'Press and feedback animations',
+      icon: Icons.touch_app_rounded,
+      color: _CategoryColor.pink,
+    ),
+    _CategoryData(
+      name: 'Curve Explorer',
+      description: 'Compare all motion curves',
+      icon: Icons.show_chart_rounded,
+      color: _CategoryColor.yellow,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => ListView(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DSSpacing.md,
+        vertical: DSSpacing.md,
+      ),
+      children: [
+        DSStaggeredList(
+          children: [
+            for (int i = 0; i < _categories.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: DSSpacing.sm),
+                child: _CategoryCard(
+                  data: _categories[i],
+                  ds: ds,
+                  showTokens: showTokens,
+                  onTap: () => _openExample(context, i),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+
+  void _openExample(BuildContext context, int index) {
+    final Widget screen;
+    switch (index) {
+      case 0:
+        screen = PageTransitionExample(showTokens: showTokens);
+      case 1:
+        screen = FadeSlideExample(showTokens: showTokens);
+      case 2:
+        screen = StaggeredListExample(showTokens: showTokens);
+      case 3:
+        screen = MicroInteractionExample(showTokens: showTokens);
+      case 4:
+        screen = CurveExplorerExample(showTokens: showTokens);
+      default:
+        return;
+    }
+    Navigator.of(context).push(
+      DSPageRoute(builder: (_) => screen),
+    );
+  }
+}
+
+/// Data model for a UI example category.
+class _CategoryData {
+  const _CategoryData({
+    required this.name,
+    required this.description,
+    required this.icon,
+    required this.color,
+  });
+
+  final String name;
+  final String description;
+  final IconData icon;
+  final _CategoryColor color;
+}
+
+enum _CategoryColor { blue, green, purple, pink, yellow }
+
+/// A single category card in the UI Examples tab.
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({
+    required this.data,
+    required this.ds,
+    required this.showTokens,
+    required this.onTap,
+  });
+
+  final _CategoryData data;
+  final DSThemeExtension ds;
+  final bool showTokens;
+  final VoidCallback onTap;
+
+  Color _accentColor() {
+    switch (data.color) {
+      case _CategoryColor.blue:
+        return ds.colors.chartBlueSeries3rd;
+      case _CategoryColor.green:
+        return ds.colors.chartGreenSeries3rd;
+      case _CategoryColor.purple:
+        return ds.colors.chartPurpleSeries3rd;
+      case _CategoryColor.pink:
+        return ds.colors.chartPinkSeries3rd;
+      case _CategoryColor.yellow:
+        return ds.colors.chartYellowSeries3rd;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = _accentColor();
+
+    return DSAnimatedPress(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(DSSpacing.md),
+        decoration: BoxDecoration(
+          color: ds.colors.bgSecondary,
+          borderRadius: DSBorderRadius.xl,
+          boxShadow:
+              ds.isDark ? DSShadows.dark.shadow200 : DSShadows.light.shadow200,
+        ),
+        child: Row(
+          children: [
+            // Animated preview thumbnail
+            _AnimatedPreviewThumbnail(
+              icon: data.icon,
+              accent: accent,
+              ds: ds,
+            ),
+            const SizedBox(width: DSSpacing.md),
+            // Text content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    data.name,
+                    style: DSTypography.mobile.lineDefaultBold.copyWith(
+                      color: ds.colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: DSSpacing.xs2),
+                  Text(
+                    data.description,
+                    style: DSTypography.mobile.lineSmallRegular.copyWith(
+                      color: ds.colors.textTertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: DSSpacing.xs),
+            // "Explore →" pill
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: DSSpacing.sm,
+                vertical: DSSpacing.xs2,
+              ),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.15),
+                borderRadius: DSBorderRadius.full,
+              ),
+              child: Text(
+                'Explore →',
+                style: DSTypography.mobile.disclaimerDefault.copyWith(
+                  color: accent,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A small looping animated thumbnail for category cards.
+class _AnimatedPreviewThumbnail extends StatefulWidget {
+  const _AnimatedPreviewThumbnail({
+    required this.icon,
+    required this.accent,
+    required this.ds,
+  });
+
+  final IconData icon;
+  final Color accent;
+  final DSThemeExtension ds;
+
+  @override
+  State<_AnimatedPreviewThumbnail> createState() =>
+      _AnimatedPreviewThumbnailState();
+}
+
+class _AnimatedPreviewThumbnailState extends State<_AnimatedPreviewThumbnail>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: DSMotion.expressive,
+      vsync: this,
+    )..repeat(reverse: true);
+
+    _scale = Tween<double>(begin: 0.92, end: 1).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: DSMotion.curveStandard,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(
+        scale: _scale,
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: widget.accent.withValues(alpha: 0.15),
+            borderRadius: DSBorderRadius.xl,
+          ),
+          child: Icon(
+            widget.icon,
+            color: widget.accent,
+            size: 24,
+          ),
         ),
       );
 }
