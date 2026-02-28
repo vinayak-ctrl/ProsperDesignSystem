@@ -113,7 +113,7 @@ class DSTheme {
       ),
 
       // Card
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: colors.bgPrimary,
         elevation: 0,
         shape: RoundedRectangleBorder(

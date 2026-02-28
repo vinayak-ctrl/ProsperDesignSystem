@@ -34,15 +34,22 @@
 /// - **Radius**: `DS.radius.xl/xl3/full`
 /// - **Shadows**: `DS.shadows(mode)` or `context.ds.shadows`
 /// - **Icons**: `DS.icons.check` or `DSIcon(DSIcons.check)`
+/// - **Motion**: `DS.motion.standard` or `DSMotion.standard`
 library design_system;
 
 // Colors
 export 'colors/ds_colors.dart';
 // Core exports
 export 'ds.dart';
-export 'icons/ds_icon_widget.dart';
 // Icons
+export 'icons/ds_icon_widget.dart';
 export 'icons/ds_icons.dart';
+// Motion widgets
+export 'motion/ds_animated_press.dart';
+export 'motion/ds_fade_in.dart';
+export 'motion/ds_page_route.dart';
+export 'motion/ds_slide_fade_in.dart';
+export 'motion/ds_staggered_list.dart';
 // Radius
 export 'radius/ds_radius.dart';
 // Shadows
@@ -52,6 +59,8 @@ export 'spacing/ds_spacing.dart';
 // Theme
 export 'theme/ds_theme.dart';
 export 'theme/ds_theme_extension.dart';
+// Motion tokens
+export 'tokens/ds_motion.dart';
 // Token names (for Figma name reversibility)
 export 'tokens/token_names.dart';
 // Typography

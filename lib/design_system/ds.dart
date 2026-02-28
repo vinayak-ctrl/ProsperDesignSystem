@@ -7,6 +7,7 @@ import 'shadows/ds_shadows.dart';
 import 'spacing/ds_spacing.dart';
 import 'theme/ds_theme.dart';
 import 'theme/ds_theme_extension.dart';
+import 'tokens/ds_motion.dart';
 import 'typography/ds_typography.dart';
 
 /// Design System Entry Point
@@ -46,6 +47,9 @@ class DS {
 
   /// Icon tokens
   static const DSIconTokens icons = DSIconTokens._();
+
+  /// Motion tokens (durations, curves, named transitions)
+  static const DSMotionTokens motion = DSMotionTokens._();
 
   /// Theme utilities
   static const DSThemeTokens theme = DSThemeTokens._();
@@ -184,6 +188,71 @@ class DSIconTokens {
 
   /// Icons with both line and solid variants
   List<DSIconData> get withBothVariants => DSIcons.iconsWithBothVariants;
+}
+
+/// Motion token accessor
+class DSMotionTokens {
+  const DSMotionTokens._();
+
+  // ===== DURATIONS =====
+
+  /// 80ms — Micro feedback, icon swap
+  Duration get instant => DSMotion.instant;
+
+  /// 150ms — Button press, toggle
+  Duration get quick => DSMotion.quick;
+
+  /// 300ms — Default for most UI transitions
+  Duration get standard => DSMotion.standard;
+
+  /// 400ms — Modals, cards expanding
+  Duration get comfortable => DSMotion.comfortable;
+
+  /// 600ms — Hero transitions, onboarding
+  Duration get expressive => DSMotion.expressive;
+
+  // ===== CURVES =====
+
+  /// Standard easing (easeInOut)
+  Curve get curveStandard => DSMotion.curveStandard;
+
+  /// Enter easing (easeOut)
+  Curve get curveEnter => DSMotion.curveEnter;
+
+  /// Exit easing (easeIn)
+  Curve get curveExit => DSMotion.curveExit;
+
+  /// Material 3 emphasized
+  Curve get curveEmphasized => DSMotion.curveEmphasized;
+
+  /// Spring / elastic
+  Curve get curveSpring => DSMotion.curveSpring;
+
+  /// Linear
+  Curve get curveLinear => DSMotion.curveLinear;
+
+  // ===== NAMED TRANSITIONS =====
+
+  /// Page enter duration
+  Duration get pageEnterDuration => DSMotion.pageEnterDuration;
+
+  /// Page enter curve
+  Curve get pageEnterCurve => DSMotion.pageEnterCurve;
+
+  /// Page exit duration
+  Duration get pageExitDuration => DSMotion.pageExitDuration;
+
+  /// Page exit curve
+  Curve get pageExitCurve => DSMotion.pageExitCurve;
+
+  /// Modal enter duration
+  Duration get modalEnterDuration => DSMotion.modalEnterDuration;
+
+  /// Modal enter curve
+  Curve get modalEnterCurve => DSMotion.modalEnterCurve;
+
+  /// Default stagger delay (60ms)
+  Duration get staggerDelay => DSMotion.staggerDelay;
 }
 
 /// Theme utilities accessor

@@ -48,6 +48,7 @@ context.ds.shadows.shadow200
 // Via DS class (static access)
 DS.space.md
 DS.radius.xl
+DS.motion.standard
 DS.colors(DSThemeMode.dark).bgPrimary
 ```
 
@@ -157,6 +158,87 @@ Access: `context.ds.shadows.<level>`
 
 Access: `DSIcon(DSIcons.<name>)`. Line (default) and solid variants; sizes via `DSIconSize`, color via `context.ds.colors.iconPrimary` or signal colors.
 
+### Motion (DSMotion)
+
+Access: `DS.motion.<token>` or `DSMotion.<token>` (static const)
+
+#### Durations
+
+| Token | Value | Use For |
+|-------|-------|---------|
+| `instant` | 80ms | Micro feedback, icon swap, checkbox |
+| `quick` | 150ms | Button press, toggle switch |
+| `standard` | 300ms | Default for most UI transitions |
+| `comfortable` | 400ms | Modals, cards expanding, bottom sheets |
+| `expressive` | 600ms | Hero transitions, onboarding |
+
+#### Curves
+
+| Token | Flutter Curve | Use For |
+|-------|--------------|---------|
+| `curveStandard` | `Curves.easeInOut` | Most UI motion |
+| `curveEnter` | `Curves.easeOut` | Elements entering screen |
+| `curveExit` | `Curves.easeIn` | Elements leaving screen |
+| `curveEmphasized` | `Cubic(0.2, 0, 0, 1.0)` | Material 3 emphasized motion |
+| `curveSpring` | `Curves.elasticOut` | Playful / expressive moments |
+| `curveLinear` | `Curves.linear` | Progress bars, loaders |
+
+#### Named Transitions (semantic helpers)
+
+| Transition | Duration | Curve |
+|-----------|----------|-------|
+| `pageEnter` | `standard` (300ms) | `curveEnter` |
+| `pageExit` | `quick` (150ms) | `curveExit` |
+| `modalEnter` | `comfortable` (400ms) | `curveEmphasized` |
+| `listItem` | `standard` (300ms) | `curveEnter` |
+| `buttonFeedback` | `quick` (150ms) | `curveStandard` |
+| `fadeIn` | `standard` (300ms) | `curveEnter` |
+
+#### Motion Widgets
+
+| Widget | Purpose |
+|--------|---------|
+| `DSFadeIn` | Fades in child on mount. Props: `child`, `delay`, `duration`, `curve` |
+| `DSSlideFadeIn` | Slides + fades in. Props: `child`, `fromDirection`, `delay`, `duration`, `curve` |
+| `DSStaggeredList` | Staggers children entrance. Props: `children`, `staggerDelay` (default 60ms) |
+| `DSAnimatedPress` | Scale-down on tap (0.97), bounce back. Props: `child`, `onTap`, `scaleDown` |
+| `DSPageRoute` | Custom `PageRouteBuilder` with slide-up + fade. Uses `pageEnter`/`pageExit` tokens |
+
+**Usage examples:**
+
+```dart
+// Fade in a widget
+DSFadeIn(child: MyWidget())
+
+// Slide + fade from bottom
+DSSlideFadeIn(
+  fromDirection: DSSlideDirection.up,
+  delay: Duration(milliseconds: 60),
+  child: MyCard(),
+)
+
+// Staggered list entrance
+DSStaggeredList(
+  children: items.map((i) => ItemCard(i)).toList(),
+)
+
+// Press animation on a card
+DSAnimatedPress(
+  onTap: () => navigate(),
+  child: MyCard(),
+)
+
+// Page navigation with motion tokens
+Navigator.push(context, DSPageRoute(builder: (_) => NextScreen()));
+```
+
+**Rules:**
+- Never hardcode `Duration(milliseconds: 300)` — use `DSMotion.standard`
+- Never hardcode `Curves.easeOut` — use `DSMotion.curveEnter`
+- Always dispose AnimationControllers in `dispose()`
+- Use `SingleTickerProviderStateMixin` for single animations
+- Use `TickerProviderStateMixin` for multiple concurrent animations
+
 ---
 
 ## Implementation Patterns
@@ -234,6 +316,7 @@ Before completing any UI work, verify:
 - [ ] **No hardcoded fonts** — All text uses `context.ds.typography.<style>`
 - [ ] **No hardcoded radius** — All corners use `DSRadius.<token>` or `DS.radius.<token>`
 - [ ] **Icons from library** — All icons use `DSIcon(DSIcons.<name>)`
+- [ ] **No hardcoded durations/curves** — All animations use `DSMotion.<token>` or `DS.motion.<token>`
 - [ ] **Theme-aware** — Widget renders correctly in both light and dark modes
 
 ---
@@ -250,5 +333,7 @@ When the app depends on `package:prosper_design_system`, token sources are:
 - **Icons:** `design_system/icons/ds_icons.dart`, `design_system/icons/ds_icon_widget.dart`
 - **Theme:** `design_system/theme/ds_theme.dart`, `design_system/theme/ds_theme_extension.dart`
 - **Figma name mapping:** `design_system/tokens/token_names.dart` (`DSTokenNames`)
+- **Motion tokens:** `design_system/tokens/ds_motion.dart` (`DSMotion`)
+- **Motion widgets:** `design_system/motion/ds_fade_in.dart`, `ds_slide_fade_in.dart`, `ds_staggered_list.dart`, `ds_animated_press.dart`, `ds_page_route.dart`
 
 For the full token list and setup (fonts, assets), see the design system README in the package or repo (`lib/design_system/README.md`).
